@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Plataforma Conversacional PC35, una demostración educativa para explorar conversaciones sobre tecnología.">
+  <title>Plataforma Conversacional PC35</title>
+  <link rel="stylesheet" href="assets/common.css">
+  <style>
+    .home-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(340px, .85fr); gap: clamp(34px, 7vw, 96px); align-items: end; padding: clamp(58px, 10vw, 126px) 0 78px; }
+    .home-hero h1 { max-width: 730px; margin: 0; color: var(--ink-strong); font-family: var(--display); font-size: clamp(3.2rem, 7vw, 7.5rem); font-weight: 700; letter-spacing: -.085em; line-height: .92; }
+    .home-hero h1 em { color: var(--mint-strong); font-style: normal; }
+    .hero-copy { max-width: 550px; margin: 26px 0 0; color: var(--ink-soft); font-size: clamp(1rem, 1.7vw, 1.18rem); }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .hero-note { padding: 25px; border: 1px solid var(--ink); border-radius: 16px 16px 16px 3px; background: var(--ink); color: white; box-shadow: 12px 12px 0 var(--mint); }
+    .hero-note .number { margin: 0; color: var(--mint); font-family: var(--display); font-size: 4.3rem; font-weight: 700; letter-spacing: -.08em; line-height: .9; }
+    .hero-note h2 { margin: 30px 0 8px; font-size: 1.05rem; }
+    .hero-note p { margin: 0; color: #c5d6da; font-size: .9rem; }
+    .section-intro { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+    .section-intro h2 { margin: 0; color: var(--ink-strong); font-family: var(--display); font-size: clamp(1.8rem, 4vw, 3rem); letter-spacing: -.05em; line-height: 1; }
+    .section-intro p { max-width: 430px; margin: 0; color: var(--ink-soft); font-size: .92rem; }
+    .access-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .access-card { min-height: 260px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--line); border-radius: 15px; background: var(--white); box-shadow: var(--shadow); text-decoration: none; }
+    .access-card:hover { border-color: var(--ink); }
+    .access-card:nth-child(2) { background: var(--paper-deep); }
+    .card-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; color: var(--ink); background: var(--mint); }
+    .access-card h3 { margin: 28px 0 5px; font-family: var(--display); font-size: 1.55rem; letter-spacing: -.04em; }
+    .access-card p { max-width: 420px; margin: 0; color: var(--ink-soft); font-size: .92rem; }
+    .card-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 24px; color: var(--ink); font-size: .86rem; font-weight: 800; }
+    .architecture { display: grid; grid-template-columns: .72fr 1.28fr; gap: 40px; margin-top: 112px; padding: 40px 0; border-top: 1px solid var(--line); }
+    .architecture h2 { margin: 0; font-family: var(--display); font-size: clamp(1.8rem, 3vw, 2.6rem); letter-spacing: -.05em; line-height: 1; }
+    .architecture p { margin: 13px 0 0; color: var(--ink-soft); font-size: .92rem; }
+    .flow { display: grid; gap: 10px; }
+    .flow-row { display: grid; grid-template-columns: minmax(110px, .6fr) 26px minmax(110px, 1.4fr); align-items: center; gap: 10px; }
+    .flow-box { padding: 13px 15px; border: 1px solid var(--line); background: white; font-size: .85rem; }
+    .flow-box strong { display: block; color: var(--ink-strong); }
+    .flow-box span { color: var(--ink-soft); font-size: .76rem; }
+    .flow-arrow { color: var(--mint-strong); text-align: center; }
+    .demo-banner { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; margin-top: 64px; padding: 19px 22px; border: 1px solid var(--sun); background: #fff9eb; }
+    .demo-banner strong { display: block; margin-bottom: 3px; color: #664c19; }
+    .demo-banner p { margin: 0; color: #765d2b; font-size: .88rem; }
+    @media (max-width: 760px) { .home-hero, .architecture { grid-template-columns: 1fr; } .access-grid { grid-template-columns: 1fr; } .home-hero { padding-top: 55px; } .hero-note { max-width: 520px; } .section-intro { display: block; } .section-intro p { margin-top: 13px; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="./"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-chat"></use></svg></span><span>PC35</span></a>
+    <nav class="site-nav" aria-label="Navegación principal">
+      <a href="chat/">Chat</a><a href="monitor/">Monitor</a><a class="button button-primary button-small" href="chat/">Comenzar</a>
+    </nav>
+  </header>
+  <main class="page-shell">
+    <section class="home-hero" aria-labelledby="home-title">
+      <div>
+        <p class="eyebrow">Laboratorio de aprendizaje · PC35</p>
+        <h1 id="home-title">Pensar mejor, <em>conversando.</em></h1>
+        <p class="hero-copy">Una plataforma educativa para explorar ideas de inteligencia artificial, redes, programación, bases de datos e internet de las cosas.</p>
+        <div class="hero-actions"><a class="button button-primary" href="chat/">Abrir el chat <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-arrow"></use></svg></a><a class="button button-secondary" href="monitor/">Ver monitor</a></div>
+      </div>
+      <aside class="hero-note" aria-label="Descripción breve">
+        <p class="number">05</p><h2>rutas para seguir una pregunta</h2><p>Elige un tema, formula una pregunta y conserva el hilo de tu exploración.</p>
+      </aside>
+    </section>
+    <section aria-labelledby="access-title">
+      <div class="section-intro"><h2 id="access-title">Dos maneras de entrar</h2><p>El mismo espacio puede servir para aprender una idea o para observar cómo se mueve la plataforma.</p></div>
+      <div class="access-grid">
+        <a class="access-card" href="chat/"><div><div class="card-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-chat"></use></svg></div><h3>Chat de aprendizaje</h3><p>Conversaciones guiadas por tema, con historial, respuestas seguras y recuperación de solicitudes pendientes.</p></div><span class="card-link">Ir al chat <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-arrow"></use></svg></span></a>
+        <a class="access-card" href="monitor/"><div><div class="card-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-pulse"></use></svg></div><h3>Monitor de actividad</h3><p>Lectura pública de la actividad educativa: conversaciones, temas, mensajes y eventos de la sesión.</p></div><span class="card-link">Abrir monitor <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-arrow"></use></svg></span></a>
+      </div>
+    </section>
+    <section class="architecture" aria-labelledby="architecture-title">
+      <div><p class="eyebrow">Cómo funciona</p><h2 id="architecture-title">Una ruta corta entre una pregunta y su registro.</h2><p>La interfaz nunca accede a credenciales, RDS ni a OpenAI. Cada capa tiene una tarea acotada.</p></div>
+      <div class="flow" aria-label="Flujo de arquitectura">
+        <div class="flow-row"><div class="flow-box"><strong>Chat</strong><span>Interfaz pública</span></div><div class="flow-arrow">→</div><div class="flow-box"><strong>Webhook n8n</strong><span>Orquesta conversación y modelo</span></div></div>
+        <div class="flow-row"><div class="flow-box"><strong>Webhook n8n</strong><span>Solicita operaciones</span></div><div class="flow-arrow">→</div><div class="flow-box"><strong>API Gateway HTTP</strong><span>Entrada pública para datos</span></div></div>
+        <div class="flow-row"><div class="flow-box"><strong>API Gateway HTTP</strong><span>Invoca backend</span></div><div class="flow-arrow">→</div><div class="flow-box"><strong>Lambda pc35-data + RDS</strong><span>Persistencia y consultas</span></div></div>
+      </div>
+    </section>
+    <aside class="demo-banner"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-book"></use></svg><div><strong>Demostración educativa</strong><p>El Monitor es público. Utiliza este sitio únicamente con conversaciones de práctica y datos que puedan mostrarse en un entorno académico.</p></div></aside>
+  </main>
+  <footer class="site-footer"><span>PC35 · Plataforma Conversacional</span><span>Construida para aprender haciendo.</span></footer>
+</body>
+</html>

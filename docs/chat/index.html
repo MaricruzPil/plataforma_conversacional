@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Chat educativo de la Plataforma Conversacional PC35.">
+  <title>Chat · PC35</title>
+  <link rel="stylesheet" href="../assets/common.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="chat-page">
+  <header class="site-header chat-header">
+    <a class="brand" href="../"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#icon-chat"></use></svg></span><span>PC35</span></a>
+    <nav class="site-nav" aria-label="Navegación principal"><a href="../">Inicio</a><a href="../monitor/">Monitor</a></nav>
+  </header>
+  <main class="chat-layout">
+    <aside class="conversation-sidebar" id="conversation-sidebar" aria-labelledby="conversations-title">
+      <div class="sidebar-heading"><div><p class="eyebrow">Tu laboratorio</p><h1 id="conversations-title">Conversaciones</h1></div><button class="icon-button mobile-close" id="close-sidebar" type="button" aria-label="Cerrar conversaciones"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#icon-x"></use></svg></button></div>
+      <button class="button button-primary new-button" id="new-conversation-button" type="button"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#icon-plus"></use></svg>Nueva conversación</button>
+      <form class="new-conversation-form" id="new-conversation-form" hidden>
+        <div class="form-heading"><strong>Empezar un hilo</strong><button class="icon-button" id="cancel-new-conversation" type="button" aria-label="Cancelar nueva conversación"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#icon-x"></use></svg></button></div>
+        <label for="new-topic">Tema</label><select id="new-topic" required></select>
+        <label for="new-title">Título</label><input id="new-title" maxlength="120" placeholder="Ej. Redes AWS" required>
+        <button class="button button-primary" id="create-conversation" type="submit">Crear conversación</button>
+        <p class="form-help" id="create-help">Se guardará en el espacio educativo de demostración.</p>
+      </form>
+      <div class="sidebar-status" id="conversation-list-status" role="status" aria-live="polite"></div>
+      <ul class="conversation-list" id="conversation-list" aria-label="Lista de conversaciones"></ul>
+      <div class="pagination sidebar-pagination" id="conversation-pagination" hidden><button class="button button-quiet button-small" id="previous-conversations" type="button">Anterior</button><span id="conversation-page-label"></span><button class="button button-quiet button-small" id="next-conversations" type="button">Siguiente</button></div>
+      <p class="sidebar-note">Las conversaciones de este sitio son públicas y solo deben contener material de práctica.</p>
+    </aside>
+    <section class="chat-workspace" aria-labelledby="conversation-title">
+      <div class="workspace-topbar"><button class="icon-button mobile-menu" id="open-sidebar" type="button" aria-label="Abrir conversaciones"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#icon-menu"></use></svg></button><div class="conversation-heading"><p class="eyebrow">Sesión educativa</p><h2 id="conversation-title">Selecciona una conversación</h2><p id="conversation-meta" class="conversation-meta">Elige un hilo o crea uno nuevo para comenzar.</p></div><a class="button button-secondary button-small top-monitor-link" href="../monitor/">Monitor</a></div>
+      <div class="chat-alert" id="chat-alert" role="alert" hidden></div>
+      <div class="messages-panel" id="messages-panel" aria-live="polite"><div class="empty-state chat-empty"><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#icon-chat"></use></svg><h3>Aquí empieza la pregunta</h3><p>Selecciona una conversación del lateral o crea una nueva para escribir.</p></div></div>
+      <form class="composer" id="message-form">
+        <label class="sr-only" for="message-input">Escribe tu pregunta</label>
+        <textarea id="message-input" maxlength="4000" rows="3" placeholder="Escribe una pregunta sobre el tema elegido…" disabled></textarea>
+        <div class="composer-footer"><span id="character-count">0 / 4000</span><span class="composer-hint">Enter para enviar · Shift + Enter para salto de línea</span><button class="button button-primary send-button" id="send-button" type="submit" disabled><span>Enviar</span><svg class="icon" aria-hidden="true"><use href="../assets/icons.svg#icon-send"></use></svg></button></div>
+      </form>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  <script src="../config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
