@@ -75,6 +75,13 @@
 
   function topicClass(id) { return `topic-${Number(id) || 0}`; }
   function topicColor(id) { return ({ 1: "#a78bfa", 2: "#007aff", 3: "#34c759", 4: "#ff76a7", 5: "#ffd60a" })[Number(id)] || "#007aff"; }
+  function conversationStatusClass(value) {
+    const normalized = String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (normalized === "activa" || normalized === "active") return "status-active";
+    if (normalized === "cerrada" || normalized === "closed" || normalized === "archivada" || normalized === "archived") return "status-closed";
+    if (normalized === "error" || normalized === "failed") return "status-error";
+    return "";
+  }
   function updateTimestamp() { els.updated.textContent = `Actualizado ${dateTime(new Date().toISOString(), { dateStyle: "short", timeStyle: "short" })}`; }
 
   function animateNumber(element, value) {
@@ -161,7 +168,7 @@
         const titleCell = document.createElement("td"); const title = document.createElement("button"); title.type = "button"; title.className = "conversation-link"; title.dataset.conversationId = id; title.textContent = conversation.titulo || "Conversación sin título"; titleCell.append(title);
         const topic = document.createElement("td"); const badge = document.createElement("span"); badge.className = `topic-badge ${topicClass(conversation.tema_id)}`; badge.textContent = conversation.tema || `Tema ${conversation.tema_id || "sin clasificar"}`; topic.append(badge);
         const count = document.createElement("td"); count.textContent = conversation.total_mensajes == null ? "—" : String(conversation.total_mensajes);
-        const status = document.createElement("td"); const statusText = document.createElement("span"); statusText.className = "status-badge"; statusText.textContent = conversation.estado || "—"; status.append(statusText);
+        const status = document.createElement("td"); const conversationStatus = conversation.estado || conversation.estado_conversacion || ""; const statusText = document.createElement("span"); statusText.className = `status-badge ${conversationStatusClass(conversationStatus)}`; statusText.textContent = conversationStatus || "No disponible"; status.append(statusText);
         const updated = document.createElement("td"); updated.textContent = dateTime(conversation.actualizada_en || conversation.creada_en);
         const action = document.createElement("td"); const view = document.createElement("button"); view.type = "button"; view.className = "button button-quiet button-small"; view.dataset.conversationId = id; view.textContent = "Ver"; action.append(view);
         row.append(titleCell, topic, count, status, updated, action); els.table.append(row);

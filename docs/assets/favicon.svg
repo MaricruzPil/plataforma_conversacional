@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
+  <title id="title">PC35</title>
+  <desc id="desc">Robot PC35 sobre fondo pastel lavanda</desc>
+  <rect width="64" height="64" rx="18" fill="#e9e3ff"/>
+  <rect x="12" y="17" width="40" height="35" rx="14" fill="#fff" stroke="#a78bfa" stroke-width="3"/>
+  <path d="M32 17V10M27 10h10" fill="none" stroke="#007aff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="32" cy="7" r="3" fill="#ffb8d0"/>
+  <circle cx="24" cy="33" r="4" fill="#007aff"/>
+  <circle cx="40" cy="33" r="4" fill="#007aff"/>
+  <path d="M23 43c5 4 13 4 18 0" fill="none" stroke="#007aff" stroke-width="3" stroke-linecap="round"/>
+</svg>

@@ -45,7 +45,7 @@
     const first = lines[start].match(/^(\s*)([-*+]|\d+\.)\s+(.+)$/); const ordered = Boolean(first && /\d+\./.test(first[2])); const list = document.createElement(ordered ? "ol" : "ul"); let index = start;
     while (index < lines.length) {
       const match = lines[index].match(/^(\s*)([-*+]|\d+\.)\s+(.+)$/); if (!match) break;
-      const indent = match[1].length; if (indent < baseIndent) break; if (indent > baseIndent) { const nested = parseList(lines, index, indent); if (list.lastElementChild) list.lastElementChild.append(nested); index = nested.index; continue; }
+      const indent = match[1].length; if (indent < baseIndent) break; if (indent > baseIndent) { const nested = parseList(lines, index, indent); if (list.lastElementChild) list.lastElementChild.append(nested.node); index = nested.index; continue; }
       const item = document.createElement("li"); appendInline(item, match[3]); list.append(item); index += 1;
     }
     return { node: list, index };
