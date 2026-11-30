@@ -75,13 +75,6 @@
 
   function topicClass(id) { return `topic-${Number(id) || 0}`; }
   function topicColor(id) { return ({ 1: "#a78bfa", 2: "#007aff", 3: "#34c759", 4: "#ff76a7", 5: "#ffd60a" })[Number(id)] || "#007aff"; }
-  function conversationStatusClass(value) {
-    const normalized = String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-    if (normalized === "activa" || normalized === "active") return "status-active";
-    if (normalized === "cerrada" || normalized === "closed" || normalized === "archivada" || normalized === "archived") return "status-closed";
-    if (normalized === "error" || normalized === "failed") return "status-error";
-    return "";
-  }
   function updateTimestamp() { els.updated.textContent = `Actualizado ${dateTime(new Date().toISOString(), { dateStyle: "short", timeStyle: "short" })}`; }
 
   function animateNumber(element, value) {
@@ -100,19 +93,41 @@
     window.requestAnimationFrame(tick);
   }
 
-  function logEvent(type, detail = "") {
-    state.logs.unshift({ type, detail, at: new Date().toISOString() });
-    state.logs = state.logs.slice(0, 12);
+  const EVENT_PRESENTATION = Object.freeze({
+    "conversation.created": { label: "Conversación creada", className: "event-created" },
+    "message.created": { label: "Mensaje enviado", className: "event-sent" },
+    "message.completed": { label: "Respuesta del asistente", className: "event-completed" },
+    "message.failed": { label: "Error al generar respuesta", className: "event-failed" },
+    "websocket.connected": { label: "Conexión iniciada", className: "event-completed" },
+    "monitor.started": { label: "Monitor iniciado", className: "event-info" },
+    "websocket.reconnecting": { label: "Reconectando", className: "event-reconnecting" },
+    "websocket.disconnected": { label: "Conexión interrumpida", className: "event-info" },
+    "polling.started": { label: "Actualización automática HTTP", className: "event-info" },
+    "Actualización": { label: "Actualización", className: "event-info" }
+  });
+
+  function eventPresentation(type) { return EVENT_PRESENTATION[type] || { label: type || "Evento recibido", className: "event-info" }; }
+  function conversationTitle(id) {
+    const conversation = state.conversations.find((item) => String(item.id) === String(id));
+    return conversation ? (conversation.titulo || String(id)) : String(id || "");
+  }
+  function renderEventLog() {
     els.eventLog.replaceChildren();
     state.logs.forEach((entry) => {
       const row = document.createElement("li");
-      const label = document.createElement("span"); label.className = "event-type"; label.textContent = entry.type;
-      const info = document.createElement("span"); info.textContent = entry.detail || "Evento recibido";
+      const presentation = eventPresentation(entry.type);
+      const label = document.createElement("span"); label.className = `event-type ${presentation.className}`; label.textContent = presentation.label;
+      const info = document.createElement("span"); info.textContent = entry.conversationId ? conversationTitle(entry.conversationId) : (entry.detail || "Evento recibido");
       const time = document.createElement("span"); time.className = "event-time"; time.textContent = dateTime(entry.at, { dateStyle: "short", timeStyle: "short" });
       row.append(label, info, time); els.eventLog.append(row);
     });
     if (!state.logs.length) { const empty = document.createElement("li"); empty.className = "event-empty"; empty.textContent = "Todavía no se han recibido eventos."; els.eventLog.append(empty); }
     els.eventCount.textContent = `${state.logs.length} ${state.logs.length === 1 ? "evento" : "eventos"}`;
+  }
+  function logEvent(type, detail = "", conversationId = "") {
+    state.logs.unshift({ type, detail, conversationId, at: new Date().toISOString() });
+    state.logs = state.logs.slice(0, 12);
+    renderEventLog();
   }
 
   function setRealtimeStatus(label, kind) {
@@ -161,17 +176,16 @@
   function renderConversations() {
     els.table.replaceChildren();
     if (!state.conversations.length) {
-      const row = document.createElement("tr"); const cell = document.createElement("td"); cell.colSpan = 6; cell.className = "table-empty"; cell.textContent = "No hay conversaciones para los filtros actuales."; row.append(cell); els.table.append(row);
+      const row = document.createElement("tr"); const cell = document.createElement("td"); cell.colSpan = 5; cell.className = "table-empty"; cell.textContent = "No hay conversaciones para los filtros actuales."; row.append(cell); els.table.append(row);
     } else {
       state.conversations.forEach((conversation) => {
         const id = String(conversation.id); const row = document.createElement("tr");
         const titleCell = document.createElement("td"); const title = document.createElement("button"); title.type = "button"; title.className = "conversation-link"; title.dataset.conversationId = id; title.textContent = conversation.titulo || "Conversación sin título"; titleCell.append(title);
         const topic = document.createElement("td"); const badge = document.createElement("span"); badge.className = `topic-badge ${topicClass(conversation.tema_id)}`; badge.textContent = conversation.tema || `Tema ${conversation.tema_id || "sin clasificar"}`; topic.append(badge);
         const count = document.createElement("td"); count.textContent = conversation.total_mensajes == null ? "—" : String(conversation.total_mensajes);
-        const status = document.createElement("td"); const conversationStatus = conversation.estado || conversation.estado_conversacion || ""; const statusText = document.createElement("span"); statusText.className = `status-badge ${conversationStatusClass(conversationStatus)}`; statusText.textContent = conversationStatus || "No disponible"; status.append(statusText);
         const updated = document.createElement("td"); updated.textContent = dateTime(conversation.actualizada_en || conversation.creada_en);
         const action = document.createElement("td"); const view = document.createElement("button"); view.type = "button"; view.className = "button button-quiet button-small"; view.dataset.conversationId = id; view.textContent = "Ver"; action.append(view);
-        row.append(titleCell, topic, count, status, updated, action); els.table.append(row);
+        row.append(titleCell, topic, count, updated, action); els.table.append(row);
       });
     }
     const hasNext = state.conversations.length >= state.limit; els.pagination.hidden = !(state.offset > 0 || hasNext); els.previous.disabled = state.offset === 0; els.next.disabled = !hasNext; els.pageLabel.textContent = `Página ${Math.floor(state.offset / state.limit) + 1}`;
@@ -189,7 +203,7 @@
   }
   async function loadConversations() {
     els.conversationStatus.textContent = "Cargando…"; const data = await get(CONFIG.apiPaths.conversations, currentParams()); if (!data || !Array.isArray(data.conversaciones)) throw new MonitorError("La respuesta de conversaciones no tiene el formato esperado.", 200);
-    state.conversations = data.conversaciones; renderConversations(); els.conversationStatus.textContent = `${state.conversations.length} resultados`; els.apiStatus.textContent = "API pública disponible"; updateTimestamp(); if (state.detail.open && state.detail.conversationId) updateDetailMeta(state.detail.conversationId);
+    state.conversations = data.conversaciones; renderConversations(); renderEventLog(); els.conversationStatus.textContent = `${state.conversations.length} resultados`; els.apiStatus.textContent = "API pública disponible"; updateTimestamp(); if (state.detail.open && state.detail.conversationId) updateDetailMeta(state.detail.conversationId);
   }
 
   async function refreshAll(source = "manual", shouldLog = Boolean(source)) {
@@ -243,7 +257,7 @@
   function closeDetail() { const opener = state.detail.opener; state.detail.open = false; state.detail.conversationId = ""; state.detail.opener = null; state.detail.requestToken += 1; syncDetailVisibility(); if (opener && document.contains(opener)) opener.focus(); }
 
   function scheduleRefresh(source) { window.clearTimeout(state.refreshTimer); state.refreshTimer = window.setTimeout(() => { state.refreshTimer = null; refreshAll(source, false).catch(() => {}); }, 650); }
-  function startPolling() { if (state.pollTimer || document.hidden || (state.ws && state.ws.readyState === WebSocket.OPEN)) return; setRealtimeStatus(CONFIG.websocketEnabled ? "Reconectando…" : "Actualización automática HTTP", CONFIG.websocketEnabled ? "warning" : "info"); state.pollTimer = window.setInterval(() => { if (!document.hidden && !(state.ws && state.ws.readyState === WebSocket.OPEN)) refreshAll("Actualización HTTP automática", false); }, 30000); }
+  function startPolling() { if (state.pollTimer || document.hidden || (state.ws && state.ws.readyState === WebSocket.OPEN)) return; setRealtimeStatus(CONFIG.websocketEnabled ? "Reconectando…" : "Actualización automática HTTP", CONFIG.websocketEnabled ? "warning" : "info"); logEvent("polling.started"); state.pollTimer = window.setInterval(() => { if (!document.hidden && !(state.ws && state.ws.readyState === WebSocket.OPEN)) refreshAll("Actualización HTTP automática", false); }, 30000); }
   function stopPolling() { window.clearInterval(state.pollTimer); state.pollTimer = null; }
   function rememberEvent(id) { if (!id) return true; const key = String(id); if (state.eventIds.has(key)) return false; state.eventIds.add(key); if (state.eventIds.size > 300) state.eventIds.delete(state.eventIds.values().next().value); return true; }
 
@@ -252,9 +266,9 @@
     try { payload = JSON.parse(raw); } catch (_) { logEvent("WebSocket", "Mensaje no JSON descartado"); return; }
     if (payload && payload.data && typeof payload.data === "object" && !payload.type && !payload.event && !payload.event_type) payload = { ...payload.data, event_id: payload.event_id || payload.data.event_id };
     const type = payload && (payload.type || payload.event || payload.event_type);
-    if (!payload || typeof payload !== "object" || !type || !KNOWN_EVENTS.has(type)) { logEvent("WebSocket", "Evento no reconocido descartado"); return; }
+    if (!payload || typeof payload !== "object" || !type || !KNOWN_EVENTS.has(type)) { const unknownType = payload && typeof payload === "object" ? payload.type || payload.event || payload.event_type : ""; logEvent(unknownType ? String(unknownType).slice(0, 100) : "WebSocket", "Evento no reconocido descartado"); return; }
     if (!rememberEvent(payload.event_id)) return;
-    const conversationId = payload.conversation_id || payload.conversationId || ""; logEvent(type, conversationId ? `Conversación ${conversationId}` : "Evento recibido"); scheduleRefresh(type);
+    const conversationId = payload.conversation_id || payload.conversationId || ""; logEvent(type, "", conversationId); scheduleRefresh(type);
   }
 
   function connectWebSocket() {
@@ -263,10 +277,10 @@
     setRealtimeStatus(state.wsAttempts ? "Reconectando…" : "Conectando…", "warning");
     try {
       const socket = new WebSocket(CONFIG.websocketUrl); state.ws = socket;
-      socket.addEventListener("open", () => { state.wsAttempts = 0; stopPolling(); setRealtimeStatus("Conectado en tiempo real", "online"); logEvent("WebSocket", "Conexión establecida"); });
+      socket.addEventListener("open", () => { state.wsAttempts = 0; stopPolling(); setRealtimeStatus("Conectado en tiempo real", "online"); logEvent("websocket.connected"); });
       socket.addEventListener("message", (event) => handleSocketMessage(event.data));
       socket.addEventListener("error", () => setRealtimeStatus("Reconectando…", "warning"));
-      socket.addEventListener("close", () => { state.ws = null; if (state.wsClosing) { setRealtimeStatus("Desconectado", "offline"); return; } setRealtimeStatus("Reconectando…", "warning"); startPolling(); const delay = Math.min(1000 * (2 ** state.wsAttempts), 30000); state.wsAttempts += 1; state.wsTimer = window.setTimeout(() => { state.wsTimer = null; connectWebSocket(); }, delay); });
+      socket.addEventListener("close", () => { state.ws = null; logEvent("websocket.disconnected"); if (state.wsClosing) { setRealtimeStatus("Desconectado", "offline"); return; } setRealtimeStatus("Reconectando…", "warning"); startPolling(); logEvent("websocket.reconnecting"); const delay = Math.min(1000 * (2 ** state.wsAttempts), 30000); state.wsAttempts += 1; state.wsTimer = window.setTimeout(() => { state.wsTimer = null; connectWebSocket(); }, delay); });
     } catch (_) { state.ws = null; setRealtimeStatus("Actualización automática HTTP", "info"); startPolling(); }
   }
 
@@ -283,6 +297,6 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden) { stopPolling(); return; } if (!state.ws || state.ws.readyState !== WebSocket.OPEN) { startPolling(); if (CONFIG.websocketEnabled && !state.wsTimer) connectWebSocket(); } refreshAll("Pestaña visible", false); });
   window.addEventListener("beforeunload", closeWebSocket);
 
-  syncDetailVisibility(); logEvent("Monitor", "Sesión iniciada"); refreshAll("Carga inicial", false);
+  syncDetailVisibility(); logEvent("monitor.started"); refreshAll("Carga inicial", false);
   if (CONFIG.websocketEnabled) connectWebSocket(); else { setRealtimeStatus("Actualización automática HTTP", "info"); startPolling(); }
 })();
