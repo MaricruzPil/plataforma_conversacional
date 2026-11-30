@@ -3,81 +3,76 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Plataforma Conversacional PC35, una demostración educativa para explorar conversaciones sobre tecnología.">
-  <title>Plataforma Conversacional PC35</title>
+  <meta name="description" content="PC35 es un espacio educativo para aprender tecnología conversando.">
+  <title>PC35 · Aprende conversando</title>
   <link rel="stylesheet" href="assets/common.css">
   <style>
-    .home-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(340px, .85fr); gap: clamp(34px, 7vw, 96px); align-items: end; padding: clamp(58px, 10vw, 126px) 0 78px; }
-    .home-hero h1 { max-width: 730px; margin: 0; color: var(--ink-strong); font-family: var(--display); font-size: clamp(3.2rem, 7vw, 7.5rem); font-weight: 700; letter-spacing: -.085em; line-height: .92; }
-    .home-hero h1 em { color: var(--mint-strong); font-style: normal; }
-    .hero-copy { max-width: 550px; margin: 26px 0 0; color: var(--ink-soft); font-size: clamp(1rem, 1.7vw, 1.18rem); }
-    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-    .hero-note { padding: 25px; border: 1px solid var(--ink); border-radius: 16px 16px 16px 3px; background: var(--ink); color: white; box-shadow: 12px 12px 0 var(--mint); }
-    .hero-note .number { margin: 0; color: var(--mint); font-family: var(--display); font-size: 4.3rem; font-weight: 700; letter-spacing: -.08em; line-height: .9; }
-    .hero-note h2 { margin: 30px 0 8px; font-size: 1.05rem; }
-    .hero-note p { margin: 0; color: #c5d6da; font-size: .9rem; }
-    .section-intro { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
-    .section-intro h2 { margin: 0; color: var(--ink-strong); font-family: var(--display); font-size: clamp(1.8rem, 4vw, 3rem); letter-spacing: -.05em; line-height: 1; }
-    .section-intro p { max-width: 430px; margin: 0; color: var(--ink-soft); font-size: .92rem; }
-    .access-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    .access-card { min-height: 260px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--line); border-radius: 15px; background: var(--white); box-shadow: var(--shadow); text-decoration: none; }
-    .access-card:hover { border-color: var(--ink); }
-    .access-card:nth-child(2) { background: var(--paper-deep); }
-    .card-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; color: var(--ink); background: var(--mint); }
-    .access-card h3 { margin: 28px 0 5px; font-family: var(--display); font-size: 1.55rem; letter-spacing: -.04em; }
-    .access-card p { max-width: 420px; margin: 0; color: var(--ink-soft); font-size: .92rem; }
-    .card-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 24px; color: var(--ink); font-size: .86rem; font-weight: 800; }
-    .architecture { display: grid; grid-template-columns: .72fr 1.28fr; gap: 40px; margin-top: 112px; padding: 40px 0; border-top: 1px solid var(--line); }
-    .architecture h2 { margin: 0; font-family: var(--display); font-size: clamp(1.8rem, 3vw, 2.6rem); letter-spacing: -.05em; line-height: 1; }
-    .architecture p { margin: 13px 0 0; color: var(--ink-soft); font-size: .92rem; }
-    .flow { display: grid; gap: 10px; }
-    .flow-row { display: grid; grid-template-columns: minmax(110px, .6fr) 26px minmax(110px, 1.4fr); align-items: center; gap: 10px; }
-    .flow-box { padding: 13px 15px; border: 1px solid var(--line); background: white; font-size: .85rem; }
-    .flow-box strong { display: block; color: var(--ink-strong); }
-    .flow-box span { color: var(--ink-soft); font-size: .76rem; }
-    .flow-arrow { color: var(--mint-strong); text-align: center; }
-    .demo-banner { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; margin-top: 64px; padding: 19px 22px; border: 1px solid var(--sun); background: #fff9eb; }
-    .demo-banner strong { display: block; margin-bottom: 3px; color: #664c19; }
-    .demo-banner p { margin: 0; color: #765d2b; font-size: .88rem; }
-    @media (max-width: 760px) { .home-hero, .architecture { grid-template-columns: 1fr; } .access-grid { grid-template-columns: 1fr; } .home-hero { padding-top: 55px; } .hero-note { max-width: 520px; } .section-intro { display: block; } .section-intro p { margin-top: 13px; } }
+    .home-page { overflow-x: hidden; background: var(--white); }
+    .home-hero { position: relative; min-height: 570px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(400px, .88fr); align-items: center; gap: clamp(35px, 8vw, 110px); padding: 66px 0 88px; }
+    .home-hero::before { position: absolute; z-index: 0; top: 30px; right: -160px; width: 460px; height: 460px; border-radius: 50%; background: var(--lavender-soft); content: ""; opacity: .75; }
+    .home-copy, .welcome-stage { position: relative; z-index: 1; }
+    .home-copy h1 { max-width: 670px; margin: 0; color: var(--ink); font-size: clamp(3.2rem, 7.5vw, 6.5rem); font-weight: 700; letter-spacing: -.085em; line-height: .93; }
+    .home-copy h1 span { display: block; color: var(--ios-blue); }
+    .home-copy > p:not(.eyebrow) { max-width: 495px; margin: 25px 0 0; color: var(--muted); font-size: 1.08rem; line-height: 1.62; }
+    .home-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .home-note { display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; color: var(--muted-2); font-size: .78rem; }
+    .welcome-stage { min-height: 440px; display: grid; place-items: center; }
+    .welcome-stage::before, .welcome-stage::after { position: absolute; border-radius: 50%; content: ""; }
+    .welcome-stage::before { top: 10px; left: 12%; width: 18px; height: 18px; background: var(--yellow); box-shadow: 225px 335px 0 var(--pink), -110px 290px 0 var(--mint); }
+    .welcome-stage::after { right: -20px; bottom: 44px; width: 80px; height: 80px; border: 2px dashed var(--lavender); opacity: .6; }
+    .companion-card { position: relative; width: min(100%, 390px); padding: 27px; border: 1px solid var(--line); border-radius: 29px; background: rgba(255,255,255,.9); box-shadow: var(--shadow-float); transform: rotate(1.2deg); }
+    .companion-card::after { position: absolute; right: 29px; bottom: -11px; width: 23px; height: 23px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: white; content: ""; transform: rotate(45deg); }
+    .companion-top { display: flex; align-items: center; gap: 13px; }
+    .companion-top strong { display: block; font-size: .95rem; }
+    .companion-top span { display: flex; align-items: center; gap: 6px; margin-top: 2px; color: var(--muted); font-size: .75rem; }
+    .companion-top .status-dot { width: 6px; height: 6px; background: var(--mint); }
+    .companion-question { margin: 26px 0 12px; color: var(--ink); font-size: clamp(1.55rem, 3vw, 2.1rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.07; }
+    .companion-sub { margin: 0; color: var(--muted); font-size: .85rem; }
+    .suggestion-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 23px; }
+    .suggestion-chip { display: inline-flex; align-items: center; gap: 7px; padding: 8px 10px; border: 0; border-radius: 999px; color: var(--ink-2); background: var(--surface); font-size: .76rem; }
+    .suggestion-chip:hover { color: var(--ios-blue); background: var(--ios-blue-soft); }
+    .home-section { padding: 30px 0 74px; }
+    .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 25px; margin-bottom: 20px; }
+    .section-heading h2 { margin: 0; color: var(--ink); font-size: clamp(1.9rem, 4vw, 2.85rem); letter-spacing: -.065em; line-height: 1; }
+    .section-heading p { max-width: 380px; margin: 0; color: var(--muted); font-size: .9rem; }
+    .home-access-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .home-access-card { min-height: 230px; display: flex; flex-direction: column; justify-content: space-between; padding: 23px; border: 1px solid var(--line); border-radius: var(--radius-lg); text-decoration: none; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+    .home-access-card:hover { border-color: var(--ios-blue); box-shadow: var(--shadow-soft); transform: translateY(-3px); }
+    .home-access-card.chat { background: var(--ios-blue-soft); }
+    .home-access-card.monitor { background: var(--lavender-soft); }
+    .home-card-icon { width: 45px; height: 45px; display: grid; place-items: center; border-radius: 16px; color: var(--white); background: var(--ios-blue); }
+    .monitor .home-card-icon { background: var(--lavender); }
+    .home-access-card h3 { margin: 20px 0 5px; font-size: 1.35rem; letter-spacing: -.04em; }
+    .home-access-card p { max-width: 420px; margin: 0; color: var(--muted); font-size: .88rem; }
+    .home-card-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 20px; color: var(--ios-blue); font-size: .82rem; font-weight: 600; }
+    .learning-path { display: grid; grid-template-columns: .65fr 1.35fr; gap: 54px; padding: 62px 0 20px; border-top: 1px solid var(--line); }
+    .learning-path h2 { max-width: 340px; margin: 0; font-size: clamp(1.8rem, 4vw, 2.8rem); letter-spacing: -.07em; line-height: 1; }
+    .learning-path > div > p:not(.eyebrow) { max-width: 350px; margin: 15px 0 0; color: var(--muted); font-size: .9rem; }
+    .path-list { display: grid; gap: 12px; }
+    .path-item { display: grid; grid-template-columns: 42px 1fr; gap: 13px; align-items: start; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    .path-item:last-child { border-bottom: 0; }
+    .path-number { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: var(--ios-blue); background: var(--ios-blue-soft); font-size: .78rem; font-weight: 700; }
+    .path-item:nth-child(2) .path-number { color: #7656d9; background: var(--lavender-soft); }
+    .path-item:nth-child(3) .path-number { color: #168a39; background: var(--mint-soft); }
+    .path-item h3 { margin: 0; font-size: .92rem; font-weight: 600; }
+    .path-item p { margin: 3px 0 0; color: var(--muted); font-size: .82rem; }
+    @media (max-width: 780px) { .home-hero, .learning-path { grid-template-columns: 1fr; } .home-hero { min-height: 0; padding-top: 42px; } .welcome-stage { min-height: 390px; } .section-heading { display: block; } .section-heading p { margin-top: 13px; } }
+    @media (max-width: 560px) { .home-access-grid { grid-template-columns: 1fr; } .companion-card { transform: none; } .home-copy h1 { font-size: clamp(3.05rem, 17vw, 5rem); } }
   </style>
 </head>
-<body>
+<body class="home-page">
   <header class="site-header">
-    <a class="brand" href="./"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-chat"></use></svg></span><span>PC35</span></a>
-    <nav class="site-nav" aria-label="Navegación principal">
-      <a href="chat/">Chat</a><a href="monitor/">Monitor</a><a class="button button-primary button-small" href="chat/">Comenzar</a>
-    </nav>
+    <a class="brand" href="./"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-spark"></use></svg></span><span>PC35</span></a>
+    <nav class="site-nav" aria-label="Navegación principal"><a href="chat/">Chat</a><a href="monitor/">Monitor</a><a class="button button-primary button-small" href="chat/">Empezar</a></nav>
   </header>
   <main class="page-shell">
     <section class="home-hero" aria-labelledby="home-title">
-      <div>
-        <p class="eyebrow">Laboratorio de aprendizaje · PC35</p>
-        <h1 id="home-title">Pensar mejor, <em>conversando.</em></h1>
-        <p class="hero-copy">Una plataforma educativa para explorar ideas de inteligencia artificial, redes, programación, bases de datos e internet de las cosas.</p>
-        <div class="hero-actions"><a class="button button-primary" href="chat/">Abrir el chat <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-arrow"></use></svg></a><a class="button button-secondary" href="monitor/">Ver monitor</a></div>
-      </div>
-      <aside class="hero-note" aria-label="Descripción breve">
-        <p class="number">05</p><h2>rutas para seguir una pregunta</h2><p>Elige un tema, formula una pregunta y conserva el hilo de tu exploración.</p>
-      </aside>
+      <div class="home-copy"><p class="eyebrow">Laboratorio de aprendizaje</p><h1 id="home-title">Hola, soy <span>PC35.</span></h1><p>Un espacio tranquilo para hacer preguntas, entender tecnología y guardar el hilo de lo que vas descubriendo.</p><div class="home-actions"><a class="button button-primary" href="chat/">Abrir el chat <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-arrow"></use></svg></a><a class="button button-secondary" href="monitor/">Ver actividad</a></div><p class="home-note"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-book"></use></svg> Cinco temas para aprender a tu ritmo</p></div>
+      <div class="welcome-stage" aria-label="Presentación del asistente PC35"><div class="companion-card"><div class="companion-top"><div class="bot-avatar thinking" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M19 25a13 13 0 0 1 26 0v16a8 8 0 0 1-8 8H27a8 8 0 0 1-8-8V25Z" fill="white" stroke="currentColor" stroke-width="2.3"/><path d="M32 13V8M29 8h6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><circle cx="32" cy="6.5" r="2.5" fill="var(--pink)"/><path class="bot-eye" d="M26 31v4M38 31v4" stroke="currentColor" stroke-width="3.3" stroke-linecap="round"/><path d="M27 41c3 2.4 7 2.4 10 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div><div><strong>PC35 está listo</strong><span><i class="status-dot"></i>Tu compañero de estudio</span></div></div><p class="companion-question">¿Qué vamos a aprender hoy?</p><p class="companion-sub">Elige una ruta para comenzar una conversación.</p><div class="suggestion-row"><a class="suggestion-chip" href="chat/"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-spark"></use></svg>Explorar ideas</a><a class="suggestion-chip" href="chat/"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-network"></use></svg>Entender redes</a><a class="suggestion-chip" href="chat/"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-code"></use></svg>Programar</a></div></div></div>
     </section>
-    <section aria-labelledby="access-title">
-      <div class="section-intro"><h2 id="access-title">Dos maneras de entrar</h2><p>El mismo espacio puede servir para aprender una idea o para observar cómo se mueve la plataforma.</p></div>
-      <div class="access-grid">
-        <a class="access-card" href="chat/"><div><div class="card-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-chat"></use></svg></div><h3>Chat de aprendizaje</h3><p>Conversaciones guiadas por tema, con historial, respuestas seguras y recuperación de solicitudes pendientes.</p></div><span class="card-link">Ir al chat <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-arrow"></use></svg></span></a>
-        <a class="access-card" href="monitor/"><div><div class="card-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-pulse"></use></svg></div><h3>Monitor de actividad</h3><p>Lectura pública de la actividad educativa: conversaciones, temas, mensajes y eventos de la sesión.</p></div><span class="card-link">Abrir monitor <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-arrow"></use></svg></span></a>
-      </div>
-    </section>
-    <section class="architecture" aria-labelledby="architecture-title">
-      <div><p class="eyebrow">Cómo funciona</p><h2 id="architecture-title">Una ruta corta entre una pregunta y su registro.</h2><p>La interfaz nunca accede a credenciales, RDS ni a OpenAI. Cada capa tiene una tarea acotada.</p></div>
-      <div class="flow" aria-label="Flujo de arquitectura">
-        <div class="flow-row"><div class="flow-box"><strong>Chat</strong><span>Interfaz pública</span></div><div class="flow-arrow">→</div><div class="flow-box"><strong>Webhook n8n</strong><span>Orquesta conversación y modelo</span></div></div>
-        <div class="flow-row"><div class="flow-box"><strong>Webhook n8n</strong><span>Solicita operaciones</span></div><div class="flow-arrow">→</div><div class="flow-box"><strong>API Gateway HTTP</strong><span>Entrada pública para datos</span></div></div>
-        <div class="flow-row"><div class="flow-box"><strong>API Gateway HTTP</strong><span>Invoca backend</span></div><div class="flow-arrow">→</div><div class="flow-box"><strong>Lambda pc35-data + RDS</strong><span>Persistencia y consultas</span></div></div>
-      </div>
-    </section>
-    <aside class="demo-banner"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-book"></use></svg><div><strong>Demostración educativa</strong><p>El Monitor es público. Utiliza este sitio únicamente con conversaciones de práctica y datos que puedan mostrarse en un entorno académico.</p></div></aside>
+    <section class="home-section" aria-labelledby="access-title"><div class="section-heading"><h2 id="access-title">Elige tu espacio</h2><p>Aprende con una conversación o mira cómo se mueve el laboratorio.</p></div><div class="home-access-grid"><a class="home-access-card chat" href="chat/"><div><div class="home-card-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-chat"></use></svg></div><h3>Chat de aprendizaje</h3><p>Haz preguntas por tema, conserva tus conversaciones y recibe respuestas con formato claro.</p></div><span class="home-card-link">Ir al chat <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-arrow"></use></svg></span></a><a class="home-access-card monitor" href="monitor/"><div><div class="home-card-icon"><svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-chart"></use></svg></div><h3>Monitor de actividad</h3><p>Consulta métricas, conversaciones y eventos de esta demostración educativa.</p></div><span class="home-card-link">Abrir monitor <svg class="icon" aria-hidden="true"><use href="assets/icons.svg#icon-arrow"></use></svg></span></a></div></section>
+    <section class="learning-path" aria-labelledby="path-title"><div><p class="eyebrow">La idea de PC35</p><h2 id="path-title">Preguntar también es una forma de avanzar.</h2><p>La plataforma mantiene una ruta sencilla: eliges un tema, conversas y observas lo que aprendiste.</p></div><div class="path-list"><div class="path-item"><span class="path-number">01</span><div><h3>Elige una curiosidad</h3><p>Inteligencia artificial, redes, programación, datos o IoT.</p></div></div><div class="path-item"><span class="path-number">02</span><div><h3>Conversa con contexto</h3><p>El hilo guarda tus preguntas para que puedas seguir pensando.</p></div></div><div class="path-item"><span class="path-number">03</span><div><h3>Vuelve a mirar</h3><p>El Monitor muestra la actividad sin distraerte de lo importante.</p></div></div></div></section>
   </main>
-  <footer class="site-footer"><span>PC35 · Plataforma Conversacional</span><span>Construida para aprender haciendo.</span></footer>
+  <footer class="site-footer"><span>PC35 · Aprende conversando</span><span>Demostración educativa</span></footer>
 </body>
 </html>
