@@ -53,7 +53,7 @@ docs/
 - API Gateway HTTP: `https://ldkkwpyeui.execute-api.us-east-1.amazonaws.com`.
 - WebSocket provisional: `wss://trmdrmad3h.execute-api.us-east-1.amazonaws.com/prod/`.
 
-El WebSocket está desactivado por defecto (`websocketEnabled: false`) hasta confirmar la URL y sus rutas en AWS. No hay credenciales en el archivo.
+El Monitor usa el WebSocket público configurado en `docs/config.js` y conserva el polling HTTP de 30 segundos como respaldo cuando la conexión no está disponible. No hay credenciales en el archivo.
 
 ## Contratos HTTP
 

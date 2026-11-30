@@ -7,7 +7,7 @@
     apiBaseUrl: "https://ldkkwpyeui.execute-api.us-east-1.amazonaws.com",
     chatWebhookUrl: "https://maricruzproyectos.app.n8n.cloud/webhook/pc35-chat",
     websocketUrl: "wss://trmdrmad3h.execute-api.us-east-1.amazonaws.com/prod/",
-    websocketEnabled: false,
+    websocketEnabled: true,
     requestTimeoutMs: 15000,
     maxQuestionLength: 4000,
     pageSize: 20,

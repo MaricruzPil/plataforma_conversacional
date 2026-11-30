@@ -11,11 +11,11 @@
   ];
   const STORAGE = { selected: "pc35.chat.selectedConversation", pending: "pc35.chat.pendingRequests" };
   const initialPending = readPending();
-  const state = { conversations: [], messages: [], localMessages: new Map(), selectedId: readStorage(STORAGE.selected) || (initialPending[0] && initialPending[0].conversation_id) || "", offset: 0, query: "", isSending: false, lastSentAt: 0, pending: initialPending };
+  const state = { conversations: [], messages: [], localMessages: new Map(), selectedId: readStorage(STORAGE.selected) || (initialPending[0] && initialPending[0].conversation_id) || "", offset: 0, query: "", isSending: false, isCreating: false, listError: false, lastSentAt: 0, pending: initialPending };
   const $ = (id) => document.getElementById(id);
   const els = {
     sidebar: $("conversation-sidebar"), list: $("conversation-list"), listStatus: $("conversation-list-status"), search: $("conversation-search"), pagination: $("conversation-pagination"), pageLabel: $("conversation-page-label"), previous: $("previous-conversations"), next: $("next-conversations"),
-    newButton: $("new-conversation-button"), newForm: $("new-conversation-form"), cancelNew: $("cancel-new-conversation"), topic: $("new-topic"), title: $("new-title"), createButton: $("create-conversation"), createHelp: $("create-help"),
+    newButton: $("new-conversation-button"), newForm: $("new-conversation-form"), newBackdrop: $("new-conversation-backdrop"), cancelNew: $("cancel-new-conversation"), cancelNewSecondary: $("cancel-new-conversation-secondary"), topic: $("new-topic"), title: $("new-title"), createButton: $("create-conversation"), createHelp: $("create-help"),
     openSidebar: $("open-sidebar"), closeSidebar: $("close-sidebar"), conversationTitle: $("conversation-title"), conversationMeta: $("conversation-meta"), messages: $("messages-panel"), alert: $("chat-alert"), form: $("message-form"), input: $("message-input"), characterCount: $("character-count"), sendButton: $("send-button"), toast: $("toast")
   };
 
@@ -56,7 +56,7 @@
   function populateTopics() { els.topic.replaceChildren(); TOPICS.forEach((topic) => { const option = document.createElement("option"); option.value = topic.id; option.textContent = topic.name; els.topic.append(option); }); }
   function renderConversationList() {
     els.list.replaceChildren(); const query = state.query.toLowerCase(); const visible = state.conversations.filter((conversation) => `${conversation.titulo || ""} ${conversation.tema || topicName(conversation.tema_id)}`.toLowerCase().includes(query));
-    if (!visible.length) { const empty = document.createElement("li"); empty.className = "empty-state"; empty.textContent = state.conversations.length ? "No encontramos esa conversación." : "Aún no hay conversaciones. Crea la primera."; els.list.append(empty); }
+    if (!visible.length) { const empty = document.createElement("li"); empty.className = "empty-state"; empty.textContent = state.listError ? "No pudimos cargar tus conversaciones." : state.conversations.length ? "No encontramos esa conversación." : "Aún no hay conversaciones. Crea la primera."; els.list.append(empty); }
     visible.forEach((conversation) => {
       const item = document.createElement("li"); item.className = `conversation-item${String(conversation.id) === String(state.selectedId) ? " selected" : ""}`;
       const button = document.createElement("button"); button.type = "button"; button.dataset.conversationId = conversation.id;
@@ -98,9 +98,31 @@
 
   async function loadConversations() {
     els.listStatus.textContent = "Cargando…";
-    try { const { response, data: raw } = await postWebhook({ action: "listar_conversaciones", limit: CONFIG.pageSize || 20, offset: state.offset }); const data = requireJson(raw); if (!response.ok || !Array.isArray(data.conversaciones)) throw new AppError(response.ok ? "La respuesta no contiene una lista válida." : statusExplanation(response.status), response.status); state.conversations = data.conversaciones; els.listStatus.textContent = state.conversations.length ? "" : "Sin conversaciones"; renderConversationList(); const selectedExists = state.conversations.some((conversation) => String(conversation.id) === String(state.selectedId)); if (!selectedExists && state.offset === 0 && state.conversations[0] && !state.selectedId) state.selectedId = state.conversations[0].id; if (state.selectedId) { writeStorage(STORAGE.selected, state.selectedId); renderConversationList(); await selectConversation(state.selectedId, false); } else { renderConversationHeader(); renderMessages(); } }
-    catch (error) { els.listStatus.textContent = "No se pudo cargar"; showAlert(error.message || "No se pudo cargar la lista de conversaciones."); renderConversationList(); }
+    try { const { response, data: raw } = await postWebhook({ action: "listar_conversaciones", limit: CONFIG.pageSize || 20, offset: state.offset }); const data = requireJson(raw); if (!response.ok || !Array.isArray(data.conversaciones)) throw new AppError(response.ok ? "La respuesta no contiene una lista válida." : statusExplanation(response.status), response.status); state.listError = false; state.conversations = data.conversaciones; els.listStatus.textContent = state.conversations.length ? "" : "Sin conversaciones"; renderConversationList(); const selectedExists = state.conversations.some((conversation) => String(conversation.id) === String(state.selectedId)); if (!selectedExists && state.offset === 0 && state.conversations[0] && !state.selectedId) state.selectedId = state.conversations[0].id; if (state.selectedId) { writeStorage(STORAGE.selected, state.selectedId); renderConversationList(); await selectConversation(state.selectedId, false); } else { renderConversationHeader(); renderMessages(); } }
+    catch (_) { state.listError = true; els.listStatus.textContent = "No se pudo cargar"; showAlert("No pudimos cargar tus conversaciones."); renderConversationList(); }
   }
+
+  function syncNewConversationModal(open) {
+    els.newForm.hidden = !open;
+    els.newBackdrop.hidden = !open;
+    els.newForm.setAttribute("aria-hidden", String(!open));
+    document.body.style.overflow = open ? "hidden" : "";
+  }
+  function openNewConversation() {
+    if (state.isCreating) return;
+    els.createHelp.textContent = "Se guardará en tu espacio educativo de demostración.";
+    syncNewConversationModal(true);
+    els.title.focus();
+  }
+  function hideNewConversation() {
+    syncNewConversationModal(false);
+    els.newButton.focus();
+  }
+  function closeNewConversation() {
+    if (state.isCreating) return;
+    hideNewConversation();
+  }
+
   async function selectConversation(id, closeOnMobile = true) {
     if (!id) return; state.selectedId = id; writeStorage(STORAGE.selected, id); renderConversationList(); renderConversationHeader(); hideAlert(); if (closeOnMobile) els.sidebar.classList.remove("is-open"); els.messages.replaceChildren(); const loading = document.createElement("div"); loading.className = "empty-state chat-empty"; loading.textContent = "Cargando mensajes…"; els.messages.append(loading);
     try { const { response, data: raw } = await postWebhook({ action: "obtener_mensajes", conversation_id: id, limit: CONFIG.messagePageSize || 100, offset: 0 }); const data = requireJson(raw); if (!response.ok || !Array.isArray(data.mensajes)) throw new AppError(response.ok ? "La respuesta no contiene mensajes válidos." : statusExplanation(response.status), response.status); state.messages = data.mensajes; renderMessages(true); recoverPending(); }
@@ -109,8 +131,10 @@
   function recoverPending() { pendingForConversation(state.selectedId).filter((item) => !item.polling).forEach((item) => pollStatus(item, 0)); }
   async function createConversation(event) {
     event.preventDefault(); if (els.createButton.disabled) return; const title = els.title.value.trim(); const topicId = Number(els.topic.value); if (!title) { els.createHelp.textContent = "Escribe un título para la conversación."; return; } els.createButton.disabled = true; els.createHelp.textContent = "Creando…"; hideAlert();
-    try { const { response, data: raw } = await postWebhook({ action: "crear_conversacion", tema_id: topicId, titulo: title }); const data = requireJson(raw); if (response.status !== 201 || !data.id) throw new AppError(response.ok ? "La respuesta de creación no incluye un identificador." : statusExplanation(response.status), response.status); state.selectedId = data.id; state.offset = 0; els.newForm.hidden = true; els.title.value = ""; await loadConversations(); toast("Conversación creada."); }
-    catch (error) { showAlert(error.message || "No se pudo crear la conversación."); els.createHelp.textContent = "Revisa la conexión y vuelve a intentarlo."; } finally { els.createButton.disabled = false; }
+    state.isCreating = true;
+    try { const { response, data: raw } = await postWebhook({ action: "crear_conversacion", tema_id: topicId, titulo: title }); const data = requireJson(raw); if (response.status !== 201 || !data.id) throw new AppError(response.ok ? "La respuesta de creación no incluye un identificador." : statusExplanation(response.status), response.status); state.selectedId = data.id; state.offset = 0; hideNewConversation(); els.title.value = ""; await loadConversations(); toast("Conversación creada."); }
+    catch (error) { showAlert(error.message || "No se pudo crear la conversación."); els.createHelp.textContent = "Revisa la conexión y vuelve a intentarlo."; }
+    finally { state.isCreating = false; els.createButton.disabled = false; }
   }
   function setLocalUserStatus(requestId, status, errorMessage = "") { const message = state.localMessages.get(`${requestId}:user`); if (message) { message.estado = status; message.error_message = errorMessage; state.localMessages.set(`${requestId}:user`, message); } }
   function addLocalAssistant(request, response) { if (!response || !response.respuesta) return; state.localMessages.set(`${request.request_id}:assistant`, { id: response.message_assistant_id || `local-${request.request_id}`, conversation_id: request.conversation_id, request_id: request.request_id, rol: "assistant", contenido: response.respuesta, estado: response.estado || "completado", creado_en: response.creada_en || new Date().toISOString() }); }
@@ -135,7 +159,8 @@
 
   els.list.addEventListener("click", (event) => { const button = event.target.closest("button[data-conversation-id]"); if (button) selectConversation(button.dataset.conversationId); });
   els.messages.addEventListener("click", (event) => { const copy = event.target.closest("button[data-copy-text], button[data-copy-markdown]"); if (copy) copyText(copy, copy.dataset.copyText || copy.dataset.copyMarkdown); const check = event.target.closest("button[data-check-request]"); if (check) { const pending = state.pending.find((item) => item.request_id === check.dataset.checkRequest); if (pending && !pending.polling) pollStatus(pending, 0); } const suggestion = event.target.closest("button[data-suggestion]"); if (suggestion && !els.input.disabled) { els.input.value = suggestion.dataset.suggestion; resizeComposer(); updateCharacterCount(); els.input.focus(); } });
-  els.search.addEventListener("input", () => { state.query = els.search.value.trim(); renderConversationList(); }); els.newButton.addEventListener("click", () => { els.newForm.hidden = false; els.title.focus(); }); els.cancelNew.addEventListener("click", () => { els.newForm.hidden = true; }); els.newForm.addEventListener("submit", createConversation); els.form.addEventListener("submit", sendMessage); els.input.addEventListener("input", () => { resizeComposer(); updateCharacterCount(); }); els.input.addEventListener("keydown", (event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); els.form.requestSubmit(); } });
+  els.search.addEventListener("input", () => { state.query = els.search.value.trim(); renderConversationList(); }); els.newButton.addEventListener("click", openNewConversation); els.cancelNew.addEventListener("click", closeNewConversation); els.cancelNewSecondary.addEventListener("click", closeNewConversation); els.newBackdrop.addEventListener("click", closeNewConversation); els.newForm.addEventListener("submit", createConversation); els.form.addEventListener("submit", sendMessage); els.input.addEventListener("input", () => { resizeComposer(); updateCharacterCount(); }); els.input.addEventListener("keydown", (event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); els.form.requestSubmit(); } });
   els.previous.addEventListener("click", () => { state.offset = Math.max(0, state.offset - (CONFIG.pageSize || 20)); loadConversations(); }); els.next.addEventListener("click", () => { if (!els.next.disabled) { state.offset += CONFIG.pageSize || 20; loadConversations(); } }); els.openSidebar.addEventListener("click", () => els.sidebar.classList.add("is-open")); els.closeSidebar.addEventListener("click", () => els.sidebar.classList.remove("is-open"));
-  populateTopics(); resizeComposer(); updateCharacterCount(); loadConversations();
+  document.addEventListener("keydown", (event) => { if (event.key === "Escape" && !els.newForm.hidden) closeNewConversation(); });
+  syncNewConversationModal(false); populateTopics(); resizeComposer(); updateCharacterCount(); loadConversations();
 })();
